@@ -28,7 +28,7 @@ export function screenFor(pathname: string) {
   if (matchPath(routes.invitations, pathname)) return 'invitations'
   if (matchPath(routes.event, pathname)) return 'event'
   if (matchPath(routes.calendar, pathname)) return 'calendar'
-  return 'home'
+  return matchPath(routes.home, pathname) ? 'home' : 'notFound'
 }
 
 export function backPath(pathname: string, from?: string) {

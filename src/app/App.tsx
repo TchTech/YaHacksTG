@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { EventDetail, Home } from '../features/screens'
 import { bindBackButton, getWebApp, setupWebApp } from '../shared/telegram/webApp'
 import { Icon } from '../shared/ui/Icon'
-import { CalendarPage, EventRoute, PeoplePage, ProfileLoading, SettingsPage, type PeopleDecision } from './Pages'
+import { CalendarPage, EventRoute, NotFoundPage, PeoplePage, ProfileLoading, SettingsPage, type PeopleDecision } from './Pages'
 import { EventPlan, InvitationsPage, MyHackathonsPage } from './JourneyPages'
 import { backPath, eventPath, routes, screenFor, teamPath } from './routes'
 import { loadProfile, selectProfile, useAppDispatch, useAppSelector } from './store'
@@ -62,8 +62,8 @@ export function App({ webApp, demo }: { webApp?: ReturnType<typeof getWebApp>; d
   }
 
   useEffect(() => {
-    if (profile.status === 'idle') void dispatch(loadProfile())
-  }, [dispatch, profile.status])
+    if (screen !== 'notFound' && profile.status === 'idle') void dispatch(loadProfile())
+  }, [dispatch, profile.status, screen])
   useEffect(() => setupWebApp(webApp), [webApp])
   useEffect(() => bindBackButton(webApp, screen === 'home' ? undefined : back), [webApp, screen, back])
   useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
@@ -73,8 +73,8 @@ export function App({ webApp, demo }: { webApp?: ReturnType<typeof getWebApp>; d
   }, [pathname])
   useEffect(() => {
     window.scrollTo(0, 0)
-    if (profile.status === 'ready') main.current?.querySelector('h1')?.focus({ preventScroll: true })
-  }, [pathname, profile.status])
+    if (profile.status === 'ready' || screen === 'notFound') main.current?.querySelector('h1')?.focus({ preventScroll: true })
+  }, [pathname, profile.status, screen])
 
   useLayoutEffect(() => {
     const previous = from.current
@@ -102,27 +102,29 @@ export function App({ webApp, demo }: { webApp?: ReturnType<typeof getWebApp>; d
   return <main ref={main} className={`shell ${screen === 'home' ? 'shell-home' : ''}`}>
     {demo && <p className="demo-label">{webApp ? 'Демоданные' : 'Деморежим'}</p>}
     <div ref={page} className="screen-content">
-      {profile.status !== 'ready' ? <ProfileLoading profile={profile} /> : <Routes>
-        <Route path={routes.home} element={<Home profile={profile.value}
-          people={() => open(teamPath())} own={() => open(routes.settings)} calendar={() => open(routes.calendar)} />} />
-        <Route path={routes.calendar} element={<CalendarPage role={profile.value.preferences.role} back={back} swipeBack={swipeBackFromCalendar}
-          open={event => open(eventPath(event.id))} findTeam={event => open(teamPath(event.id))} openPlans={openPlans} />} />
-        <Route path={routes.event} element={<EventRoute calendar={back}>
-          {event => <EventDetail event={event} back={back} findTeam={() => open(teamPath(event.id))}
-            plan={<EventPlan key={event.id} event={event} openPlans={openPlans} />} />}
-        </EventRoute>} />
-        <Route path={routes.eventTeam} element={<EventRoute calendar={() => navigate(routes.calendar, { replace: true })}>
-          {event => <PeoplePage key={event.id} event={event} back={back} fromCalendar={origin === routes.calendar}
-            openPerson={id => open(teamPath(event.id, id))} openInvitations={openInvitations} notify={notify} />}
-        </EventRoute>} />
-        <Route path={routes.people} element={<PeoplePage back={back} openPerson={id => open(teamPath(undefined, id))} openInvitations={openInvitations} notify={notify} />} />
-        <Route path={routes.plans} element={<MyHackathonsPage back={back} calendar={() => open(routes.calendar)} open={event => open(eventPath(event.id))} />} />
-        <Route path={routes.invitations} element={<InvitationsPage back={back} demo={demo} openEvent={id => open(eventPath(id))} />} />
-        <Route path={routes.settings} element={<SettingsPage profile={profile.value} back={back} activity={<nav className="profile-activity" aria-label="Моя активность">
-          <button className="event-secondary" type="button" onClick={openPlans}><Icon name="plans" />Мои хакатоны</button>
-          <button className="event-secondary" type="button" onClick={openInvitations}><Icon name="invitations" />Приглашения</button>
-        </nav>} />} />
-        <Route path="*" element={<Navigate to={routes.home} replace />} />
+      {screen !== 'notFound' && profile.status !== 'ready' ? <ProfileLoading profile={profile} /> : <Routes>
+        {profile.status === 'ready' && <>
+          <Route path={routes.home} element={<Home profile={profile.value}
+            people={() => open(teamPath())} own={() => open(routes.settings)} calendar={() => open(routes.calendar)} />} />
+          <Route path={routes.calendar} element={<CalendarPage role={profile.value.preferences.role} back={back} swipeBack={swipeBackFromCalendar}
+            open={event => open(eventPath(event.id))} findTeam={event => open(teamPath(event.id))} openPlans={openPlans} />} />
+          <Route path={routes.event} element={<EventRoute calendar={back}>
+            {event => <EventDetail event={event} back={back} findTeam={() => open(teamPath(event.id))}
+              plan={<EventPlan key={event.id} event={event} openPlans={openPlans} />} />}
+          </EventRoute>} />
+          <Route path={routes.eventTeam} element={<EventRoute calendar={() => navigate(routes.calendar, { replace: true })}>
+            {event => <PeoplePage key={event.id} event={event} back={back} fromCalendar={origin === routes.calendar}
+              openPerson={id => open(teamPath(event.id, id))} openInvitations={openInvitations} notify={notify} />}
+          </EventRoute>} />
+          <Route path={routes.people} element={<PeoplePage back={back} openPerson={id => open(teamPath(undefined, id))} openInvitations={openInvitations} notify={notify} />} />
+          <Route path={routes.plans} element={<MyHackathonsPage back={back} calendar={() => open(routes.calendar)} open={event => open(eventPath(event.id))} />} />
+          <Route path={routes.invitations} element={<InvitationsPage back={back} demo={demo} openEvent={id => open(eventPath(id))} />} />
+          <Route path={routes.settings} element={<SettingsPage profile={profile.value} back={back} activity={<nav className="profile-activity" aria-label="Моя активность">
+            <button className="event-secondary" type="button" onClick={openPlans}><Icon name="plans" />Мои хакатоны</button>
+            <button className="event-secondary" type="button" onClick={openInvitations}><Icon name="invitations" />Приглашения</button>
+          </nav>} />} />
+        </>}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>}
     </div>
     <div role="status" aria-atomic="true">

@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
-import { HashRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import { createApi } from '../shared/api/client'
 import { getWebApp } from '../shared/telegram/webApp'
 import { App } from './App'
@@ -12,4 +12,15 @@ if (!root) throw new Error('Missing app root')
 const webApp = getWebApp()
 const { api, demo } = createApi(webApp?.initData ?? '')
 const store = createAppStore(api)
-createRoot(root).render(<Provider store={store}><HashRouter><App webApp={webApp} demo={demo} /></HashRouter></Provider>)
+const base = import.meta.env.BASE_URL
+const { pathname, search, hash } = window.location
+if ((pathname === base || pathname === base.slice(0, -1)) && /^#\/(?![/\\])/.test(hash)) {
+  const legacy = new URL(`${base}${hash.slice(2)}`, window.location.origin)
+  if (legacy.pathname.startsWith(base)) {
+    const query = new URLSearchParams(search)
+    legacy.searchParams.forEach((value, key) => query.set(key, value))
+    legacy.search = query.toString()
+    window.history.replaceState(window.history.state, '', legacy)
+  }
+}
+createRoot(root).render(<Provider store={store}><BrowserRouter basename={base}><App webApp={webApp} demo={demo} /></BrowserRouter></Provider>)

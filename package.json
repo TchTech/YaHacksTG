@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --base=./",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "npm run build -- --base=/YaHacksTG/ && node scripts/pages-routes.mjs",
     "test": "vitest run",
     "preview": "vite preview"
   },

@@ -4,7 +4,7 @@ import { backPath, eventPath, screenFor, teamPath } from './routes'
 describe('application routes', () => {
   it('distinguishes each screen and handles an unknown route', () => {
     expect(['/', '/calendar', '/calendar/ai-weekend', '/people', '/people/sasha', '/settings', '/unknown'].map(screenFor))
-      .toEqual(['home', 'calendar', 'event', 'people', 'detail', 'settings', 'home'])
+      .toEqual(['home', 'calendar', 'event', 'people', 'detail', 'settings', 'notFound'])
   })
 
   it('keeps event and participant IDs in separate encoded segments', () => {

@@ -3,11 +3,12 @@ import aiWeekend from '../media/events/ai-weekend.webp'
 import studentDataCup from '../media/events/student-data-cup.webp'
 import mlChallenge from '../media/events/ml-challenge.webp'
 import productHack from '../media/events/product-hack.webp'
+import { demoEventIds, demoPersonIds } from './demoIds'
 import type { Api, Hackathon, Invitation, InvitationReply, Person, Preferences, Profile, TeamSearch } from './types'
 
 const defaultPreferences: Preferences = { role: 'ML Engineer', format: 'any', reminderDays: 2 }
 const basePerson: Person = {
-  id: 'sasha', name: 'Саша', age: 21, city: 'Санкт-Петербург', avatarUrl: photo,
+  id: demoPersonIds.sasha, name: 'Саша', age: 21, city: 'Санкт-Петербург', avatarUrl: photo,
   role: 'ML Engineer', status: 'Ищет команду', skills: ['Python', 'PyTorch', 'LLM'],
   summary: 'Работаю с моделями и AI-агентами. Ищу команду на ближайший хакатон.',
   about: 'Работаю с LLM и рекомендательными системами. Ищу команду для совместной работы над полезным продуктом.',
@@ -19,14 +20,14 @@ const basePerson: Person = {
 const people: Person[] = [
   basePerson,
   {
-    id: 'misha', name: 'Миша', age: 23, city: 'Москва', role: 'Backend Developer',
+    id: demoPersonIds.misha, name: 'Миша', age: 23, city: 'Москва', role: 'Backend Developer',
     status: 'Ищет команду', skills: ['Go', 'PostgreSQL', 'Docker'],
     summary: 'Проектирую API и помогаю командам запускать сервисы.',
     about: 'Участвую в хакатонах по аналитике и городским сервисам.',
     teams: ['Data Team'], achievements: ['Финалист Product Hack'], projects: ['Карта городских сервисов'],
   },
   {
-    id: 'anton', name: 'Антон', age: 22, city: 'Казань', role: 'Product Designer',
+    id: demoPersonIds.anton, name: 'Антон', age: 22, city: 'Казань', role: 'Product Designer',
     status: 'Ищет команду', skills: ['Figma', 'UX', 'Прототипы'],
     summary: 'Проверяю гипотезы и собираю прототипы для презентаций.',
     about: 'Люблю работать на стыке исследования пользователей и дизайна продукта.',
@@ -42,32 +43,32 @@ function demoDates(startOffset: number, endOffset: number) {
 
 const events: Hackathon[] = [
   {
-    id: 'ai-weekend', title: 'AI Weekend', ...demoDates(-2, 1), location: 'Онлайн',
+    id: demoEventIds.aiWeekend, title: 'AI Weekend', ...demoDates(-2, 1), location: 'Онлайн',
     tags: ['AI Agents', 'ML'], previewUrl: aiWeekend, prizePool: '500 000 ₽',
     description: 'Соберите AI-агента для конкретной пользовательской задачи. За выходные нужно создать прототип, проверить его на нескольких сценариях и показать жюри, где агент экономит время или улучшает результат.',
   },
   {
-    id: 'data-cup', title: 'Student Data Cup', ...demoDates(-1, 2), location: 'Москва',
+    id: demoEventIds.dataCup, title: 'Student Data Cup', ...demoDates(-1, 2), location: 'Москва',
     tags: ['Data Science'], previewUrl: studentDataCup, prizePool: '300 000 ₽',
     description: 'Разберите набор данных, сформулируйте гипотезу и соберите модель для решения кейса. На защите команды покажут метрики и объяснят, как использовать результат на практике.',
   },
   {
-    id: 'ml-challenge', title: 'ML Challenge', ...demoDates(15, 17), location: 'Онлайн',
+    id: demoEventIds.mlChallenge, title: 'ML Challenge', ...demoDates(15, 17), location: 'Онлайн',
     tags: ['Машинное обучение'], previewUrl: mlChallenge, prizePool: '750 000 ₽',
     description: 'Постройте воспроизводимый пайплайн машинного обучения и улучшите базовую модель. Финальные решения сравнят по качеству на отложенной выборке и по скорости работы.',
   },
   {
-    id: 'product-hack', title: 'Product Hack', ...demoDates(22, 23), location: 'Санкт-Петербург',
+    id: demoEventIds.productHack, title: 'Product Hack', ...demoDates(22, 23), location: 'Санкт-Петербург',
     tags: ['ML', 'Продукт'], previewUrl: productHack, prizePool: '400 000 ₽',
     description: 'Выберите проблему из предложенных кейсов, проверьте идею и соберите интерактивный прототип. На финальной презентации покажите сценарий пользователя и объясните, как измерить ценность продукта.',
   },
 ]
 
 const candidatesByEvent = new Map<string, string[]>([
-  ['ai-weekend', ['sasha', 'misha']],
-  ['data-cup', ['misha', 'sasha']],
-  ['ml-challenge', ['sasha']],
-  ['product-hack', ['anton', 'misha']],
+  [demoEventIds.aiWeekend, [demoPersonIds.sasha, demoPersonIds.misha]],
+  [demoEventIds.dataCup, [demoPersonIds.misha, demoPersonIds.sasha]],
+  [demoEventIds.mlChallenge, [demoPersonIds.sasha]],
+  [demoEventIds.productHack, [demoPersonIds.anton, demoPersonIds.misha]],
 ])
 const peopleById = new Map(people.map(person => [person.id, person]))
 const eventsById = new Map(events.map(event => [event.id, event]))
@@ -78,7 +79,7 @@ const invitationsKey = 'yahacks-demo-invitations'
 
 const previewInvitation: Invitation = {
   id: 'demo-incoming-product', direction: 'incoming', status: 'pending',
-  person: { id: 'anton', name: 'Антон' }, event: { id: 'product-hack', title: 'Product Hack' },
+  person: { id: demoPersonIds.anton, name: 'Антон' }, event: { id: demoEventIds.productHack, title: 'Product Hack' },
 }
 
 function storedList<T>(key: string, fallback: T[]): T[] {

@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Back, Calendar, Detail, Header, Own, PeopleHeader, PersonCard } from '../features/screens'
 import { TeamSearchPanel } from '../features/TeamSearchPanel'
 import type { Hackathon, OwnProfile, TeamSearch } from '../shared/api/types'
 import { Icon } from '../shared/ui/Icon'
 import { loadEvent, loadPerson, selectEvent, selectPerson } from './journeyStore'
+import { routes } from './routes'
 import {
   clearInviteError, invitePerson, loadEvents, loadOngoingEvents, loadPeople, loadProfile, requestMessage, savePreferences, saveProfile, saveTeamSearch,
   selectEvents, selectOngoingEvents, selectPeople, selectSaving, useAppDispatch, useAppSelector, type Resource,
 } from './store'
+
+export function NotFoundPage() {
+  return <>
+    <Header title="Страница не найдена" />
+    <div className="empty">
+      <p>Проверьте адрес или вернитесь на главную.</p>
+      <Link className="primary" to={routes.home} replace>На главную</Link>
+    </div>
+  </>
+}
 
 export function Loading({ state, retry }: { state: Resource<unknown>; retry: () => void }) {
   if (state.status === 'error') return <div className="empty">

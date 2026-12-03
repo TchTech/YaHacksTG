@@ -20,8 +20,23 @@ function renderApp(path = '/', api = createDemoApi()) {
   </MemoryRouter></Provider>)
 }
 
+function mockImageDecode(decode: () => Promise<void>) {
+  vi.stubGlobal('Image', class {
+    src = ''
+    referrerPolicy = ''
+    naturalWidth = 100
+    naturalHeight = 100
+    decode = decode
+    removeAttribute() {}
+  })
+}
+
 beforeEach(() => {
-  localStorage.clear()
+  const entries = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => { entries.set(key, value) },
+  })
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
@@ -315,6 +330,7 @@ describe('YaHacks MVP', () => {
   })
 
   it('edits every personal field without changing recommendations, and restores them on reload', async () => {
+    mockImageDecode(() => Promise.resolve())
     localStorage.setItem('yahacks-demo-preferences', JSON.stringify({ role: 'ML Engineer', format: 'online', reminderDays: 2 }))
     renderApp('/settings')
     fireEvent.click(await screen.findByRole('button', { name: 'Редактировать профиль' }))
@@ -337,6 +353,33 @@ describe('YaHacks MVP', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'На главную' }))
     expect(await screen.findByText('Привет, Мария')).toBeTruthy()
+  })
+
+  it('rejects a valid URL when the browser cannot decode it as an image', async () => {
+    mockImageDecode(() => Promise.reject(new Error('Invalid image')))
+    const api = createDemoApi()
+    const save = vi.spyOn(api, 'saveProfile')
+    renderApp('/settings', api)
+    fireEvent.click(await screen.findByRole('button', { name: 'Редактировать профиль' }))
+    const photo = screen.getByLabelText<HTMLInputElement>('Ссылка на фото')
+    fireEvent.change(photo, { target: { value: 'https://example.org/' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить профиль' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('Не удалось загрузить изображение')
+    expect(photo.getAttribute('aria-invalid')).toBe('true')
+    expect(photo.value).toBe('https://example.org/')
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('shows the 404 screen on an unknown URL and loads the profile when returning home', async () => {
+    const api = createDemoApi()
+    const profile = vi.spyOn(api, 'profile')
+    renderApp('/unknown', api)
+    expect(await screen.findByRole('heading', { name: 'Страница не найдена' })).toBeTruthy()
+    expect(screen.getByTestId('pathname').textContent).toBe('/unknown')
+    expect(profile).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('link', { name: 'На главную' }))
+    expect(await screen.findByText('Привет, Алекс')).toBeTruthy()
+    expect(profile).toHaveBeenCalledOnce()
   })
 
   it('retains the profile draft when validation or saving fails and discards it on cancel', async () => {
